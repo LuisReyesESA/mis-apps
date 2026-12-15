@@ -1,1 +1,106 @@
-
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14283a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Infinity"><title>Levantamiento Infinity</title><style>
+:root{--ink:#14283a;--bg:#eceff0;--card:#fff;--pipe:#1c6fb4;--mut:#5d6b78;--line:#cfd6db;--bad:#b4400f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--ink);color:#fff;padding:8px 10px;position:sticky;top:0;z-index:5}header b{font-size:15px;letter-spacing:.2px}
+nav{display:flex;gap:4px;margin-top:6px}nav button{flex:1;padding:9px 2px;border:0;border-radius:6px;background:#27425a;color:#cfe0ee;font-size:14px}nav .on{background:#fff;color:var(--ink);font-weight:700}
+main{padding:10px;max-width:760px;margin:auto}section{background:var(--card);border-radius:10px;padding:12px;margin-bottom:10px;border:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.tabs button{white-space:nowrap;padding:9px 12px;border:1px solid var(--line);border-radius:20px;background:#fff;font-size:14px}.tabs .on{background:var(--pipe);color:#fff;border-color:var(--pipe)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap}input,select,textarea,button{font:inherit}
+input,select,textarea{padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0;color:var(--ink)}input:not([type=file]),textarea{flex:1}
+.big,.grid button,.ok{padding:14px;border:0;border-radius:10px;background:var(--pipe);color:#fff;font-weight:600;font-size:16px;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.grid button{background:var(--ink);min-height:56px}.grid .w{background:var(--pipe)}
+.sm{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}.seq{list-style:none;margin:8px 0;padding:0}
+.seq li{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;border-left:5px solid var(--pipe);background:#f5f8fa;margin-bottom:4px;border-radius:0 8px 8px 0}
+.seq .t{flex:1}.seq small{color:var(--mut);display:block}.seq img{height:44px;border-radius:4px}.hint{color:var(--mut)}
+.now{font-weight:700;color:var(--pipe);margin:6px 0}.comp{border:2px dashed var(--pipe);padding:10px;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td input{width:64px;flex:none;padding:6px}td select{max-width:100%;font-size:13px;padding:6px}
+.bad{color:var(--bad);font-weight:600}.fo{display:flex;gap:6px;flex-wrap:wrap}.ph img{height:90px;border-radius:6px;margin:2px}
+@media print{header,.np{display:none}body{background:#fff}section{border:0;break-inside:avoid}}
+</style></head><body><header><b>Levantamiento Infinity</b><nav id="nv"></nav></header><main id="app"></main><script>
+const D=[20,25,32,40,50,63,80,110,168];
+// Longitudes equivalentes (m) del catálogo Infinity: [codo, tee derivación, unión, válvula]. Codo 45° = 0.5 × codo 90° (estimación).
+const LE={20:[2.08,.8,.14,.14],25:[2.08,2.1,.35,.35],32:[3.62,2.1,.35,.35],40:[3.62,3.91,.36,.35],50:[3.67,3.92,.36,.37],63:[4.71,4.16,.4,.7],80:[1.88,.94,.61,.55],110:[2.34,1.23,.61,.72],168:[3.23,1.8,.61,1.05]};
+const ORD=['tubo','union','codo','tee','reduccion','derivacion','valvula','tapon','drenaje','soporte','otro','adaptador_rosca'];
+const DIR={h:'→',u:'↑',d:'↓'},KU={toma:'Toma de pared',rep:'Repartidor',frl:'Unidad FRL'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let S=ld('inf_proj')||{p:{n:'',c:'',s:''},r:[],ov:{},qo:{},man:[],L:4,act:null,nid:0},C=ld('inf_cat'),tab='lev',pend=null,pimg=null;
+const save=()=>{try{localStorage.setItem('inf_proj',JSON.stringify(S))}catch(e){alert('Sin espacio de guardado: exporta el proyecto desde la pestaña Proyecto.')}};
+const cur=()=>S.r.find(x=>x.id==S.act)||S.r[0];
+function walk(r){let d=+r.d;const out=[];r.pasos.forEach((p,i)=>{out.push({p,i,d});if(p.t=='red')d=p.d2});return{out,dEnd:d}}
+function lab(p){return p.t=='tubo'?`Tubo ${p.m} m ${DIR[p.dir||'h']}`:p.t=='codo'?`Codo ${p.a}°`:p.t=='tee'?'Tee':p.t=='red'?`Reducción a Ø${p.d2}`:p.t=='valv'?'Válvula':p.t=='tapon'?'Tapón':p.t=='dren'?'Drenaje':p.t=='uso'?KU[p.k]:(p.img?'📷 ':'📝 ')+esc(p.x||'Nota')}
+function needs(){const N={},T={},L=S.L==6?5.95:4,sd=S.L==6?3:2;const A=(k,o,q=1)=>{(N[k]=N[k]||{...o,q:0}).q+=q};
+S.r.forEach(r=>walk(r).out.forEach(({p,d})=>{
+ if(p.t=='tubo'){T[d]=(T[d]||0)+p.m;const u=Math.ceil(p.m/L)-1;if(u>0)A('un'+d,{cat:'union',d,l:`Unión Ø${d}`},u);A('so'+d,{cat:'soporte',d,l:`Soporte (collar) Ø${d}`},Math.ceil(p.m/sd))}
+ else if(p.t=='codo')A('co'+p.a+'_'+d,{cat:'codo',d,ang:p.a,l:`Codo ${p.a}° Ø${d}`});
+ else if(p.t=='tee'){A('te'+d,{cat:'tee',d,l:`Tee Ø${d}`});S.r.filter(s=>s.pa==r.id&&s.pi==p.id&&s.d!=d).forEach(s=>{const h=Math.max(d,s.d),l=Math.min(d,s.d);A('re'+h+'_'+l,{cat:'reduccion',d:h,d2:l,l:`Reducción Ø${h}→Ø${l}`})})}
+ else if(p.t=='red'){const h=Math.max(d,p.d2),l=Math.min(d,p.d2);A('re'+h+'_'+l,{cat:'reduccion',d:h,d2:l,l:`Reducción Ø${h}→Ø${l}`})}
+ else if(p.t=='valv')A('va'+d,{cat:'valvula',d,l:`Válvula Ø${d}`});
+ else if(p.t=='tapon')A('tp'+d,{cat:'tapon',d,l:`Tapón Ø${d}`});
+ else if(p.t=='dren')A('dr'+d,{cat:'drenaje',d,l:`Drenaje Ø${d}`});
+ else if(p.t=='uso')A('us'+p.k+d,{cat:p.k=='frl'?'otro':'derivacion',d,kw:p.k=='frl'?/FRL|filtro/i:p.k=='rep'?/repartidor/i:/bajante/i,l:`${KU[p.k]} Ø${d}`})}));
+for(const d in T)A('tu'+d,{cat:'tubo',d:+d,l:`Tubo Ø${d} (${T[d].toFixed(1)} m, barra ${S.L} m)`},Math.ceil(T[d]/L));return N}
+function cands(n){const L=S.L==6?5.95:4;return C.items.filter(i=>i.categoria==n.cat&&i.diametro_mm==n.d&&(n.d2==null||i.diametro_2_mm==n.d2)&&(!n.ang||i.angulo_grados==n.ang)&&(!n.kw||n.kw.test(i.descripcion))&&(n.cat!='tubo'||Math.abs(i.largo_m-L)<.1))}
+function bom(){const N=needs();return Object.keys(N).map(k=>{const n=N[k],cs=C?cands(n):[],sel=cs.find(c=>c.codigo==S.ov[k])||cs[0],m=sel&&/pack (\d+)/.exec(sel.descripcion);return{k,n,cs,sel,q:S.qo[k]??n.q,pk:m?+m[1]:1}}).sort((a,b)=>ORD.indexOf(a.n.cat)-ORD.indexOf(b.n.cat)||a.n.d-b.n.d)}
+function man(){return S.man.map((m,i)=>({m,i,it:C&&C.items.find(x=>x.codigo==m.c)}))}
+function stats(r){let len=0,eq=0;const L=S.L==6?5.95:4;walk(r).out.forEach(({p,d})=>{const e=LE[d];if(p.t=='tubo'){len+=p.m;eq+=Math.max(0,Math.ceil(p.m/L)-1)*e[2]}else if(p.t=='codo')eq+=e[0]*(p.a==45?.5:1);else if(p.t=='tee')eq+=e[1];else if(p.t=='valv')eq+=e[3]});return{len,eq}}
+const noCat=()=>`<section><p class="bad">Falta cargar el catálogo JSON.</p><button class="big" data-a="tab" data-i="pro">Ir a Proyecto</button></section>`;
+function vLev(){if(!S.r.length)return`<section><p class="hint">Crea la primera rama (por ejemplo «Salida compresor»).</p><button class="big" data-a="addR">+ Nueva rama</button></section>`;
+const r=cur(),w=walk(r);
+const comp=!pend?'':`<div class="comp">${pend=='tubo'?`<div class="row"><input id="cm" type="number" inputmode="decimal" step="0.1" placeholder="Longitud (m)"><select id="cd"><option value="h">Horizontal</option><option value="u">Sube</option><option value="d">Baja</option></select></div>`:pend=='red'?`<div class="row"><label>Nuevo Ø <select id="cr">${D.filter(x=>x!=w.dEnd).map(x=>`<option>${x}</option>`)}</select></label></div>`:pend=='uso'?`<div class="row"><select id="cu">${Object.keys(KU).map(k=>`<option value="${k}">${KU[k]}</option>`)}</select></div>`:`<div class="row"><textarea id="cx" rows="2" placeholder="Nota del punto"></textarea></div><div class="row"><input type="file" accept="image/*" capture="environment" data-f="ph">${pimg?'✔ foto lista':''}</div>`}<div class="fo"><button class="ok" data-a="ok" style="flex:2">Agregar</button><button class="sm" data-a="cx" style="flex:1">Cancelar</button></div></div>`;
+return`<div class="tabs">${S.r.map(x=>`<button class="${x.id==r.id?'on':''}" data-a="sel" data-i="${x.id}">${esc(x.n)} · Ø${x.d}</button>`).join('')}<button data-a="addR">+ Rama</button></div>
+<section><div class="row"><input data-f="rn" value="${esc(r.n)}"><select data-f="rd">${D.map(d=>`<option ${d==r.d?'selected':''}>${d}</option>`)}</select></div>
+<div class="row"><label>Nace de <select data-f="rp"><option value="">origen</option>${S.r.filter(x=>x.id!=r.id).map(x=>`<option value="${x.id}" ${x.id==r.pa?'selected':''}>${esc(x.n)}</option>`)}</select></label><button class="sm" data-a="delR">Eliminar rama</button></div>
+<ol class="seq">${w.out.map(({p,i,d})=>{const sub=p.t=='tee'&&S.r.find(s=>s.pa==r.id&&s.pi==p.id);return`<li><span class="t">${lab(p)}<small>Ø${d}${sub?` · sub-rama: ${esc(sub.n)}`:''}${p.img?` <img src="${p.img}">`:''}</small></span>${p.t=='tee'?`<button class="sm" data-a="sub" data-i="${i}">${sub?'Ir':'Sub-rama'}</button>`:''}<button class="sm" data-a="mv" data-i="${i}" data-s="-1">▲</button><button class="sm" data-a="mv" data-i="${i}" data-s="1">▼</button><button class="sm" data-a="rm" data-i="${i}">✕</button></li>`}).join('')||'<li class="hint">Sin pasos todavía</li>'}</ol>
+<div class="now">Ø activo: ${w.dEnd} mm</div>${comp}
+<div class="grid"><button class="w" data-a="add" data-t="tubo">Tubo recto</button><button data-a="add" data-t="tee">Tee / derivación</button><button data-a="add" data-t="c90">Codo 90°</button><button data-a="add" data-t="c45">Codo 45°</button><button data-a="add" data-t="red">Reducción</button><button data-a="add" data-t="valv">Válvula</button><button data-a="add" data-t="tapon">Tapón</button><button data-a="add" data-t="dren">Drenaje</button><button data-a="add" data-t="uso">Punto de uso</button><button data-a="add" data-t="nota">Foto / nota</button></div></section>`}
+function vBom(){if(!C)return noCat();const R=bom(),M=man();
+return`<section><div class="row"><label>Barra <select data-f="bar"><option value="4" ${S.L==4?'selected':''}>4 m</option><option value="6" ${S.L==6?'selected':''}>6 m (5.95)</option></select></label><button class="sm" data-a="csv">Exportar CSV</button></div>
+<table><tr><th>Elemento / código</th><th>Cant.</th></tr>${R.map(x=>`<tr><td>${esc(x.n.l)}<br>${x.sel?`<select data-f="ov" data-k="${x.k}">${x.cs.map(c=>`<option value="${c.codigo}" ${c==x.sel?'selected':''}>${c.codigo} · ${esc(c.descripcion.slice(0,60))}</option>`)}</select>`:'<span class="bad">sin código en el catálogo</span>'}</td><td><input type="number" min="0" data-f="qo" data-k="${x.k}" value="${x.q}"><small>${x.pk>1?`<br>${Math.ceil(x.q/x.pk)} paq. de ${x.pk}`:''}</small></td></tr>`).join('')}</table></section>
+<section><b>Ítems manuales</b>${M.map(({m,i,it})=>`<div class="row">${esc(m.c)} ${it?esc(it.descripcion.slice(0,50)):''} ×${m.q}<button class="sm" data-a="rmM" data-i="${i}">✕</button></div>`).join('')}
+<div class="row"><input id="mc" list="dl" placeholder="Código o descripción"><input id="mq" type="number" value="1" min="1" style="max-width:70px;flex:none"><button class="sm" data-a="addM">Agregar</button></div><datalist id="dl">${C.items.map(i=>`<option value="${esc(i.codigo)}">${esc(i.descripcion.slice(0,70))}</option>`).join('')}</datalist></section>`}
+function vRep(){const R=C?bom():[],M=man();
+return`<section><h2 style="margin:0">${esc(S.p.n||'Proyecto sin nombre')}</h2><div class="hint">${esc(S.p.c)} ${S.p.s?'· '+esc(S.p.s):''} · ${new Date().toLocaleDateString('es')}</div><button class="sm np" data-a="print">Imprimir / PDF</button></section>
+${S.r.map(r=>{const s=stats(r);return`<section><b>${esc(r.n)}</b> · Ø inicial ${r.d} mm · ${s.len.toFixed(1)} m · L. equivalente accesorios ${s.eq.toFixed(1)} m<div>${walk(r).out.map(({p})=>lab(p)).join(' → ')||'—'}</div><div class="ph">${r.pasos.filter(p=>p.img).map(p=>`<img src="${p.img}">`).join('')}</div></section>`}).join('')}
+<section><b>Lista de materiales</b><table><tr><th>Código</th><th>Descripción</th><th>Cant.</th></tr>${R.map(x=>`<tr><td>${x.sel?esc(x.sel.codigo):'<span class="bad">—</span>'}</td><td>${esc(x.sel?x.sel.descripcion:x.n.l)}</td><td>${x.q}${x.pk>1?` (${Math.ceil(x.q/x.pk)} paq.)`:''}</td></tr>`).join('')}${M.map(({m,it})=>`<tr><td>${esc(m.c)}</td><td>${esc(it?it.descripcion:'Manual')}</td><td>${m.q}</td></tr>`).join('')}</table></section>`}
+function vPro(){return`<section><div class="row"><input data-f="pn" placeholder="Proyecto" value="${esc(S.p.n)}"></div><div class="row"><input data-f="pc" placeholder="Cliente" value="${esc(S.p.c)}"><input data-f="ps" placeholder="Sitio / planta" value="${esc(S.p.s)}"></div></section>
+<section><b>Catálogo</b><p class="hint">${C?`${esc(C.marca)} ${esc(C.serie)} ${esc(C.version_catalogo||'')} · ${C.items.length} ítems`:'Sin catálogo cargado'}</p><input type="file" accept=".json" data-f="cat"></section>
+<section><b>Proyecto</b><div class="row"><button class="sm" data-a="exp">Exportar JSON</button><input type="file" accept=".json" data-f="imp"><button class="sm" data-a="new">Proyecto nuevo</button></div></section>`}
+function render(){$('#nv').innerHTML=[['lev','Levantar'],['bom','Materiales'],['rep','Reporte'],['pro','Proyecto']].map(([k,t])=>`<button class="${tab==k?'on':''}" data-a="tab" data-i="${k}">${t}</button>`).join('');$('#app').innerHTML={lev:vLev,bom:vBom,rep:vRep,pro:vPro}[tab]()}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function shrink(f,cb){const im=new Image,u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6));URL.revokeObjectURL(u)};im.src=u}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,r=cur();
+if(a=='tab')tab=b.dataset.i;
+else if(a=='addR'){const id=++S.nid;S.r.push({id,n:'Rama '+id,d:r?walk(r).dEnd:25,pa:null,pi:null,pasos:[]});S.act=id;pend=null}
+else if(a=='sel'){S.act=i;pend=null}
+else if(a=='delR'){if(!confirm('¿Eliminar la rama?'))return;S.r=S.r.filter(x=>x.id!=r.id);S.r.forEach(x=>{if(x.pa==r.id)x.pa=x.pi=null});S.act=null}
+else if(a=='add'){const t=b.dataset.t,q={c90:{t:'codo',a:90},c45:{t:'codo',a:45},tee:{t:'tee',id:++S.nid},valv:{t:'valv'},tapon:{t:'tapon'},dren:{t:'dren'}}[t];if(q)r.pasos.push(q);else{pend=t;pimg=null}}
+else if(a=='cx')pend=null;
+else if(a=='ok'){let p;if(pend=='tubo'){const m=+$('#cm').value;if(!(m>0))return;p={t:'tubo',m,dir:$('#cd').value}}else if(pend=='red')p={t:'red',d2:+$('#cr').value};else if(pend=='uso')p={t:'uso',k:$('#cu').value};else p={t:'nota',x:$('#cx').value,img:pimg};r.pasos.push(p);pend=null;pimg=null}
+else if(a=='mv'){const j=i+ +b.dataset.s;if(j<0||j>=r.pasos.length)return;[r.pasos[i],r.pasos[j]]=[r.pasos[j],r.pasos[i]]}
+else if(a=='rm'){const p=r.pasos.splice(i,1)[0];if(p.t=='tee')S.r.forEach(x=>{if(x.pi==p.id)x.pi=null})}
+else if(a=='sub'){const t=r.pasos[i],s=S.r.find(x=>x.pa==r.id&&x.pi==t.id);if(s)S.act=s.id;else{const id=++S.nid;S.r.push({id,n:'Rama '+id,d:walk(r).out[i].d,pa:r.id,pi:t.id,pasos:[]});S.act=id}pend=null}
+else if(a=='addM'){const c=$('#mc').value.trim();if(!C.items.some(x=>x.codigo==c))return alert('Código no encontrado en el catálogo');S.man.push({c,q:+$('#mq').value||1})}
+else if(a=='rmM')S.man.splice(i,1);
+else if(a=='csv'){const q=v=>`"${String(v).replace(/"/g,'""')}"`;dl('materiales.csv',['codigo,descripcion,cantidad,paquetes',...bom().map(x=>[q(x.sel?x.sel.codigo:''),q(x.sel?x.sel.descripcion:x.n.l),x.q,Math.ceil(x.q/x.pk)].join(',')),...man().map(({m,it})=>[q(m.c),q(it?it.descripcion:''),m.q,''].join(','))].join('\n'),'text/csv')}
+else if(a=='print')window.print();
+else if(a=='exp')dl((S.p.n||'proyecto')+'.json',JSON.stringify(S),'application/json');
+else if(a=='new'){if(confirm('¿Borrar el proyecto actual?')){S={p:{n:'',c:'',s:''},r:[],ov:{},qo:{},man:[],L:4,act:null,nid:0}}}
+save();render()});
+document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const r=cur(),v=t.value;
+if(f=='rn')r.n=v;else if(f=='rd')r.d=+v;else if(f=='rp'){r.pa=v?+v:null;r.pi=null}
+else if(f=='pn')S.p.n=v;else if(f=='pc')S.p.c=v;else if(f=='ps')S.p.s=v;
+else if(f=='bar'){S.L=+v;S.ov={}}else if(f=='ov')S.ov[t.dataset.k]=v;else if(f=='qo')S.qo[t.dataset.k]=Math.max(0,+v);
+else if(f=='ph'&&t.files[0])return shrink(t.files[0],u=>{pimg=u;render()});
+else if(f=='cat'||f=='imp'){const fl=t.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);if(f=='cat'){if(!Array.isArray(j.items))throw 0;C=j;try{localStorage.setItem('inf_cat',JSON.stringify(j))}catch(x){}}else{if(!Array.isArray(j.r))throw 0;S=j}save();render()}catch(x){alert('Archivo JSON no válido')}};fr.readAsText(fl);return}
+save();render()});
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

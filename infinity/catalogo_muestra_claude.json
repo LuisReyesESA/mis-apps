@@ -1,0 +1,565 @@
+{
+  "marca": "AIGNEP",
+  "serie": "INFINITY",
+  "version_catalogo": "2026",
+  "nota": "Muestra representativa de 30 ítems para desarrollo de la app. En producción cargar catalogo_infinity_2026.json (795 ítems).",
+  "items": [
+    {
+      "codigo": "900000011J4B5",
+      "descripcion": "Tubo de aluminio calibrado Ø 25 mm, barra 4 m, color azul (BL), espesor 1.5 mm, 298 g/m, pack 8",
+      "categoria": "tubo",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "barra",
+      "largo_m": 4,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee",
+        "reduccion",
+        "tapon",
+        "derivacion",
+        "valvula",
+        "soporte",
+        "adaptador_rosca"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "900006025BL",
+      "descripcion": "Tubo de aluminio calibrado Ø 25 mm, barra 6 m (5.95 m), color azul (BL), espesor 1.5 mm, 298 g/m, pack 8",
+      "categoria": "tubo",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "barra",
+      "largo_m": 5.95,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee",
+        "reduccion",
+        "tapon",
+        "derivacion",
+        "valvula",
+        "soporte",
+        "adaptador_rosca"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "900006168BL",
+      "descripcion": "Tubo de aluminio calibrado Ø 168 mm, barra 6 m (5.95 m), color azul (BL), espesor 4 mm, 5700 g/m, pack 1",
+      "categoria": "tubo",
+      "diametro_mm": 168,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "barra",
+      "largo_m": 5.95,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee",
+        "reduccion",
+        "tapon",
+        "derivacion",
+        "valvula",
+        "soporte"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "900006063GR",
+      "descripcion": "Tubo de aluminio calibrado Ø 63 mm, barra 6 m (5.95 m), color gris (GR), espesor 2 mm, 1034 g/m, pack 2",
+      "categoria": "tubo",
+      "diametro_mm": 63,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "barra",
+      "largo_m": 5.95,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee",
+        "reduccion",
+        "tapon",
+        "derivacion",
+        "valvula",
+        "soporte",
+        "adaptador_rosca"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "900006040VE",
+      "descripcion": "Tubo de aluminio calibrado Ø 40 mm, barra 6 m (5.95 m), color verde (VE), espesor 1.5 mm, 490 g/m, pack 4",
+      "categoria": "tubo",
+      "diametro_mm": 40,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "barra",
+      "largo_m": 5.95,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee",
+        "reduccion",
+        "tapon",
+        "derivacion",
+        "valvula",
+        "soporte",
+        "adaptador_rosca"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9001000002",
+      "descripcion": "Racor recto macho Ø 25 mm a 3/4\" BSPT (ISO 7), latón niquelado, pack 5",
+      "categoria": "adaptador_rosca",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "3/4\" BSPT",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9001100002",
+      "descripcion": "Racor recto macho Ø 25 mm a 3/4\" NPTF, latón niquelado, pack 5",
+      "categoria": "adaptador_rosca",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "3/4\" NPTF",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9001200001",
+      "descripcion": "Reducción tubo-tubo Ø 80 mm a Ø 63 mm, aluminio, pack 1",
+      "categoria": "reduccion",
+      "diametro_mm": 80,
+      "diametro_2_mm": 63,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9001400001",
+      "descripcion": "Tubo brida Ø 80 mm norma ANSI 150-LB, aleación de aluminio, pack 1",
+      "categoria": "otro",
+      "diametro_mm": 80,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "valvula",
+        "otro"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9003100001",
+      "descripcion": "Racor recto hembra Ø 20 mm a 1/2\" NPTF, latón niquelado, pack 5",
+      "categoria": "adaptador_rosca",
+      "diametro_mm": 20,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "1/2\" NPTF",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9004000002",
+      "descripcion": "Racor recto intermedio (unión tubo-tubo) Ø 25 mm, latón niquelado, pack 2",
+      "categoria": "union",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9004000006A",
+      "descripcion": "Racor recto intermedio (unión tubo-tubo) Ø 63 mm, aluminio, pack 1",
+      "categoria": "union",
+      "diametro_mm": 63,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9013000002",
+      "descripcion": "Racor a L intermedio (codo 90° tubo-tubo) Ø 25 mm, latón niquelado, pack 4",
+      "categoria": "codo",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": 90,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9014000006A",
+      "descripcion": "Racor intermedio 135° (codo 45° tubo-tubo) Ø 63 mm, aluminio, pack 1",
+      "categoria": "codo",
+      "diametro_mm": 63,
+      "diametro_2_mm": null,
+      "angulo_grados": 45,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9023000002",
+      "descripcion": "Racor a T intermedio (tee igual tubo-tubo) Ø 25 mm, latón niquelado, pack 3",
+      "categoria": "tee",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9023000007",
+      "descripcion": "Racor a T intermedio (tee igual tubo-tubo) Ø 80 mm, aluminio, pack 1",
+      "categoria": "tee",
+      "diametro_mm": 80,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9023500001",
+      "descripcion": "Racor a T para bajante (con separador de condensados) Ø 25 mm a Ø 20 mm, latón niquelado, pack 3",
+      "categoria": "derivacion",
+      "diametro_mm": 25,
+      "diametro_2_mm": 20,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9023700008",
+      "descripcion": "Racor para bajante rosca hembra (con separador de condensados) Ø 25 mm a 1/2\" NPTF, latón niquelado, pack 3",
+      "categoria": "derivacion",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "1/2\" NPTF",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9024800006",
+      "descripcion": "Brida compacta para bajante rosca hembra Ø 63 mm a 1/2\" NPTF, pack 1",
+      "categoria": "derivacion",
+      "diametro_mm": 63,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "1/2\" NPTF",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9061000002",
+      "descripcion": "Tapón Ø 25 mm, latón niquelado, pack 6",
+      "categoria": "tapon",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9062000001",
+      "descripcion": "Reducción directa Ø 25 mm a Ø 20 mm, latón niquelado, pack 5",
+      "categoria": "reduccion",
+      "diametro_mm": 25,
+      "diametro_2_mm": 20,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9060300002",
+      "descripcion": "Repartidor de pared 2 salidas orientable Ø 25 mm a 1/2\" NPTF, pack 2",
+      "categoria": "derivacion",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "1/2\" NPTF",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9070000002",
+      "descripcion": "Válvula de bola paso total tubo-tubo Ø 25 mm (DN 22), latón niquelado, pack 2",
+      "categoria": "valvula",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9071000002",
+      "descripcion": "Válvula mariposa Ø 80 mm (DN 77) con tornillos, tuercas y arandelas, pack 1",
+      "categoria": "valvula",
+      "diametro_mm": 80,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "otro"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "908060251000",
+      "descripcion": "Manguera flexible conectada Ø 25 mm, largo 1 m, máx. 20 bar, pack 1",
+      "categoria": "otro",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": 1,
+      "presion_max_bar": 20,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "union",
+        "codo",
+        "tee"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9082000002",
+      "descripcion": "Collar abrazadera en acero para tubo Ø 25 mm, rosca M8/M10, pack 5",
+      "categoria": "soporte",
+      "diametro_mm": 25,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": null,
+      "conexion_rosca": "M8/M10",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9082000006",
+      "descripcion": "Collar abrazadera en acero para tubo Ø 63 mm, rosca M8/M10, pack 5",
+      "categoria": "soporte",
+      "diametro_mm": 63,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": null,
+      "conexion_rosca": "M8/M10",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9087000001",
+      "descripcion": "Cortatubos para tubería Infinity Ø 20 a 63 mm, pack 1",
+      "categoria": "otro",
+      "diametro_mm": null,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": null,
+      "conexion_rosca": null,
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9025000002",
+      "descripcion": "Racor en T para purga de condensados hembra Ø 80 mm a 3/4\" BSP, aluminio, pack 1",
+      "categoria": "drenaje",
+      "diametro_mm": 80,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": 16,
+      "conexion_rosca": "3/4\" BSP",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "tubo",
+        "drenaje"
+      ],
+      "precio": null
+    },
+    {
+      "codigo": "9098600002",
+      "descripcion": "Purga de condensado automática 1/2\" BSP, tubo interno Ø 8 mm, pack 1",
+      "categoria": "drenaje",
+      "diametro_mm": null,
+      "diametro_2_mm": null,
+      "angulo_grados": null,
+      "unidad": "pieza",
+      "largo_m": null,
+      "presion_max_bar": null,
+      "conexion_rosca": "1/2\" BSP",
+      "longitud_equivalente_m": null,
+      "compatible_con": [
+        "drenaje",
+        "adaptador_rosca"
+      ],
+      "precio": null
+    }
+  ]
+}
