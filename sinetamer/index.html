@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SineTamer · Levantamiento y selector de SPD</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16222b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="claude:search" content="Herramienta de campo para levantamiento de tableros eléctricos y selección de supresores de transientes (SPD) SineTamer. Levanta varios tableros por visita (principal, subtableros y cargas): captura voltajes, carga, breaker y dos fotos de cada uno, recomienda modelo con justificación técnica, compara dos supresores y genera un solo reporte por visita. Estilo: panel de instrumentos sobrio, azul petróleo y verde azulado."><style>
 :root{--bg:#e9eef0;--ink:#16222b;--mut:#5a6b76;--ln:#c9d3d8;--pn:#fff;--ac:#0b6e6e;--acs:#d9efec;--ok:#1e7b45;--wr:#b86e00;--bd:#b3261e}
-*{box-sizing:border-box}html{padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
+[hidden]{display:none!important}*{box-sizing:border-box}html{padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
 header{background:#16222b;color:#fff;padding:14px 16px 0}header h1{margin:0;font-size:1.15rem}header p{margin:2px 0 0;color:#9fb3be;font-size:.85rem}header svg{display:block;width:100%;height:38px;margin-top:6px}
 nav{padding-bottom:env(safe-area-inset-bottom,0px);position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pn);border-top:1px solid var(--ln);z-index:5}nav button{flex:1;padding:14px 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--mut);border-top:3px solid transparent}nav button.on{color:var(--ac);border-top-color:var(--ac)}
 main{max-width:980px;margin:0 auto;padding:14px}.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:12px}h2{margin:0 0 6px;font-size:1.1rem}h3{margin:14px 0 4px;font-size:1rem}
@@ -37,7 +37,7 @@ html:root:root:root th{background:#f1f5f6;color:#16222b}html:root:root:root .al.
 <div class="row"><button class="btn sec" id="pv">Anterior</button><button class="btn" id="nx">Siguiente</button></div>
 </div><div class="card noprint" style="margin-top:14px"><b>Respaldo</b><p class="mut">El texto se guarda solo en este dispositivo. Exporta el levantamiento (con fotos) para moverlo o respaldarlo.</p><div id="gm" class="mut" role="status"></div><div class="row" style="justify-content:flex-start"><button class="btn sec" id="ex">Exportar JSON</button><label class="btn sec">Importar JSON<input type="file" accept=".json" id="im" hidden></label><button class="btn sec" id="nw">Nueva visita</button></div></div></section>
 <section id="t2" hidden><div class="card"><h2>Comparar 2 supresores</h2><div class="g"><div><label>Modelo A</label><select data-g="c1" class="ms"></select></div><div><label>Modelo B</label><select data-g="c2" class="ms"></select></div></div><button class="btn sec" id="uc" style="margin-top:10px">Usar recomendado y alternativa</button></div><div class="card"><div class="sc" id="cm"></div></div><div class="card"><h3 style="margin-top:0">Diferencias clave</h3><ul id="kd"></ul></div></section>
-<section id="t3" hidden><div class="row noprint" style="margin:0 0 12px"><span class="mut">Vista previa del reporte</span><small class="mut" id="ph2">Para PDF usa Export → PDF del artefacto</small><button class="btn" id="pb" hidden>Imprimir / Guardar PDF</button></div><div id="rep"></div></section>
+<section id="t3" hidden><div class="row noprint" style="margin:0 0 12px"><span class="mut">Vista previa del reporte</span><small class="mut" id="ph2" hidden>Para PDF usa Export → PDF del artefacto</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pd">Descargar PDF</button><button class="btn sec" id="pb">Imprimir</button></div></div><div id="pm" class="al bad" hidden></div><div id="rep"></div></section>
 </main>
 <script>
 window.onerror=(m,u,l)=>{let b=document.getElementById('eb');if(!b){b=document.createElement('div');b.id='eb';b.style.cssText='position:fixed;top:0;left:0;right:0;background:#b3261e;color:#fff;padding:8px 12px;z-index:9;font-size:13px';document.body.appendChild(b)}b.textContent='Error: '+m+' (línea '+l+')'};
@@ -133,6 +133,42 @@ function show(){$('#vs').hidden=!!V.started;$('#wz').hidden=!V.started}
 function pick(i){V.cur=i;S=V.cabs[i];sync();go(1)}
 const navB=()=>`<div class="row">${V.cur<V.cabs.length-1?'<button class="btn sec" id="nc">Siguiente tablero</button>':''}<button class="btn" id="gr">Ver reporte</button></div>`;
 function bindN(){$('#gr').onclick=()=>tab(3);const q=$('#nc');if(q)q.onclick=()=>pick(V.cur+1)}
+
+function jpg(d){const b=atob(d.split(',')[1]);let i=2;while(i<b.length-9){if(b.charCodeAt(i)!=255){i++;continue}const m=b.charCodeAt(i+1);if(m>=192&&m<=207&&m!=196&&m!=200&&m!=204)return{b,h:b.charCodeAt(i+5)*256+b.charCodeAt(i+6),w:b.charCodeAt(i+7)*256+b.charCodeAt(i+8)};i+=2+b.charCodeAt(i+2)*256+b.charCodeAt(i+3)}}
+function buildPdf(){const s0=S,r0=R,W=595,H=842,M=42,P=[],X=[];let c,y;
+const cl=t=>String(t??'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/[–—]/g,'\x96').replace(/√/g,'raiz ').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≈/g,'~').replace(/→/g,'->').replace(/•/g,'\x95').replace(/×/g,'x').replace(/[^\x20-\xFF]/g,'?');
+const nw=()=>{c=[];P.push(c);y=H-M};nw();
+const wr=(t,n)=>{const o=[];let l='';cl(t).split(' ').forEach(w=>{if((l+' '+w).trim().length>n){o.push(l);l=w}else l=(l+' '+w).trim()});o.push(l);return o};
+const out=(t,x,sz,b)=>c.push(`BT /F${b?2:1} ${sz} Tf ${x} ${y} Td (${t.replace(/[\\()]/g,'\\$&')}) Tj ET`);
+const T=(t,sz=10,b=0,x=M)=>wr(t,Math.floor((W-M-x)/(sz*.54))).forEach(l=>{if(y<M+sz)nw();out(l,x,sz,b);y-=sz*1.4});
+const row=(cols,xs,sz=9,b=0)=>{if(y<M+sz)nw();cols.forEach((t,i)=>out(cl(t).slice(0,Math.floor(((xs[i+1]||W-M)-xs[i]-4)/(sz*.54))),xs[i],sz,b));y-=sz*1.5};
+const hr=()=>{c.push(`0.7 G ${M} ${y+3} m ${W-M} ${y+3} l S`);y-=6};
+const sp=n=>{y-=n};
+const rows=[],ss=new Set(),det=[];
+V.cabs.forEach((cb,i)=>{S=cb;R=recommend();ss.add(cb.etapa);rows.push([i+1,cb.tag,EL[cb.etapa],curCode(),(cb.cb||'—')+' A',R.err?'—':part(R.L[0],R.c,R.a)+sfx(R.L[0])]);det.push({cb,R,i})});
+T('Informe de levantamiento y selección de SPD SineTamer',15,1);sp(2);
+T(`Cliente / sitio: ${V.cli||'—'}    Fecha: ${V.fecha}`,10);if(V.notas)T('Notas: '+V.notas,9);sp(4);hr();
+T('Resumen de tableros',11,1);const xs=[M,M+22,M+140,M+250,M+300,M+350];row(['#','TAG','Etapa','Código','Main CB','Recomendado'],xs,9,1);rows.forEach(q=>row(q,xs));
+const ms=['p','s','c'].filter(e=>!ss.has(e)).map(e=>EL[e].toLowerCase());sp(2);
+T('Protección en cascada: '+(ms.length?`esta visita no incluye ${ms.join(', ')}; considera completar la cascada acometida, subtablero y carga.`:'la visita cubre acometida, subtablero y carga.'),9);
+det.forEach(({cb,R:rr,i})=>{S=cb;R=rr;nw();const cd=curCode();
+T(`${i+1}. ${S.tag} — ${EL[S.etapa]}`,13,1);hr();
+T(`Sistema: ${SYS[S.sys]}, código ${cd} (${VC[cd].n}). Tablero: ${TAB[S.tab]}. Neutro: ${S.neu=='si'?'sí':'no'}. Tierra: ${S.tie=='si'?'sí':'no'}.`,9);if(S.notas)T('Notas: '+S.notas,9);sp(3);
+T('Voltajes medidos',11,1);const vx=[M,M+90,M+170];fields().filter(f=>S.v[f.k]!=null).forEach(f=>{const q=chk(f);row([f.l,S.v[f.k]+' V',q?{ok:'Correcto',warn:'Alerta',bad:'Crítico'}[q[0]]:''],vx)});
+alerts().forEach(a=>T('• '+a.t,9));sp(3);
+T('Carga y protección',11,1);T(`Carga: ${CARGA[S.carga][0]}. Main CB: ${S.cb||'—'} A, ${S.polos} polos. Ubicación: ${UB[S.ub]}. Ambiente: ${AMB[S.amb]}.`,9);sp(3);
+T('Recomendación',11,1);if(R.err)T(R.err,9);else{const m=R.L[0];T(part(m,R.c,R.a)+sfx(m),12,1);T(`${m.category} · ${m.ka_per_phase??'—'} kA/fase`,9);T('¿Por qué este supresor?',10,1);why(m,R).forEach(w=>T('• '+w,9));R.n.forEach(n=>T('Aviso: '+n,9));if(R.L[1])T('Alternativa: '+part(R.L[1],R.c,R.a),10,1)}
+const ph=['a','b'].filter(k=>S.f[k]);if(ph.length){sp(4);T('Evidencia fotográfica',11,1);const pw=(W-2*M-12)/2;let hh=0;const pl=ph.map(k=>{const j=jpg(S.f[k]);if(!j)return null;X.push(j);return{n:X.length,w:pw,h:pw*j.h/j.w}}).filter(Boolean);hh=Math.max(0,...pl.map(q=>q.h));if(y-hh<M)nw();pl.forEach((q,k)=>c.push(`q ${q.w} 0 0 ${q.h} ${M+k*(pw+12)} ${y-q.h} cm /I${q.n} Do Q`));y-=hh+8}});
+S=s0;R=r0;
+const O=[],add=o=>O.push(o),bin='binary';add('<</Type/Catalog/Pages 2 0 R>>');add('');add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>');
+const xr=X.map((j,k)=>{add(`<</Type/XObject/Subtype/Image/Width ${j.w}/Height ${j.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.b.length}>>\nstream\n${j.b}\nendstream`);return`/I${k+1} ${O.length} 0 R`}).join(' ');
+const kids=[];P.forEach(pg=>{const t=pg.join('\n');add(`<</Length ${t.length}>>\nstream\n${t}\nendstream`);const ci=O.length;add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>/XObject<<${xr}>>>>/Contents ${ci} 0 R>>`);kids.push(O.length+' 0 R')});
+O[1]=`<</Type/Pages/Count ${P.length}/Kids[${kids.join(' ')}]>>`;
+let f='%PDF-1.4\n',off=[];O.forEach((o,i)=>{off.push(f.length);f+=`${i+1} 0 obj\n${o}\nendobj\n`});const xo=f.length;f+=`xref\n0 ${O.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${O.length+1}/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`;
+return Uint8Array.from(f,ch=>ch.charCodeAt(0))}
+async function dlPdf(){const pm=$('#pm');pm.hidden=true;try{const u8=buildPdf(),name=`reporte_${(V.cli||'visita').replace(/\W+/g,'_')}_${V.fecha}.pdf`,f=new File([u8],name,{type:'application/pdf'});
+if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name=='AbortError')return}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){pm.textContent='No se pudo generar el PDF: '+e.message;pm.hidden=false}}
 function upd(){if(S.auto!==0){const i=infer();if(i){S.sys=i.sys;$('[data-k=sys]').value=S.sys}}const i0=infer();$('#inf').textContent=i0?`Sistema deducido: ${SYS[S.sys]}, ${S.neu=='si'?'con':'sin'} neutro · código ${curCode()}`:'Captura al menos un voltaje para deducir el sistema.';$('#inf2').textContent=S.auto===0?'Modo manual: la selección no cambia con las mediciones.':'Deducido de las mediciones; puedes corregirlo.';$('#au').hidden=S.auto!==0;try{localStorage.setItem('stspd2',JSON.stringify(V,(k,v)=>k=='f'?undefined:v))}catch(e){}show();fillCs();$('#eti').textContent='Etapa: '+EL[S.etapa]+' · tablero '+(V.cur+1)+' de '+V.cabs.length;R=recommend();refreshV();renderRes();cmp();rep()}
 function tab(t){$$('main>section').forEach((s,i)=>s.hidden=i+1!=t);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));scrollTo(0,0)}
 function go(n){step=Math.max(1,Math.min(6,n));$$('.st').forEach((s,i)=>s.hidden=i+1!=step);$('#bar').innerHTML=[1,2,3,4,5,6].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('');$('#pv').style.visibility=step>1?'visible':'hidden';$('#nx').style.display=step<6?'':'none';scrollTo(0,0)}
@@ -154,7 +190,7 @@ let cf=0;$('#nw').onclick=()=>{if(!cf){cf=1;$('#nw').textContent='Confirmar: bor
 $('#go0').onclick=()=>{const n=[+V.np||0,+V.ns||0,+V.nc||0];if(n.some(x=>x>20)||n[0]+n[1]+n[2]<1){$('#vm').textContent='Indica al menos un tablero (máximo 20 por etapa).';return}$('#vm').textContent='';V.cabs=[];['p','s','c'].forEach((e,k)=>{for(let j=1;j<=n[k];j++)V.cabs.push(newCab(e,j,V.cabs[V.cabs.length-1]))});V.started=1;pick(0)};
 $('#au').onclick=()=>{S.auto=1;upd()};
 $('#cs').onchange=e=>pick(+e.target.value);
-if(typeof claude=='undefined'){$('#pb').hidden=false;$('#ph2').hidden=true;$('#pb').onclick=()=>print()}
+$('#pd').onclick=dlPdf;$('#pb').onclick=()=>{try{print()}catch(e){$('#pm').textContent='No se pudo abrir la impresión: usa Descargar PDF.';$('#pm').hidden=false}};if(typeof claude!='undefined'){$('#pd').hidden=$('#pb').hidden=true;$('#ph2').hidden=false}
 $('#wv').setAttribute('points',[...Array(81)].map((_,i)=>`${i*5},${19-12*Math.sin(i/4)-(i==52?15:0)}`).join(' '));
 sync();go(1);
 </script><script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')</script></body></html>
