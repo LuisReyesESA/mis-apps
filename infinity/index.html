@@ -1,8 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14283a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Infinity"><title>Levantamiento Infinity</title><style>
@@ -31,7 +31,7 @@ const ORD=['tubo','union','codo','tee','reduccion','derivacion','valvula','tapon
 const DIR={h:'→',u:'↑',d:'↓'},KU={toma:'Toma de pared',rep:'Repartidor',frl:'Unidad FRL'};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-let S=ld('inf_proj')||{p:{n:'',c:'',s:''},r:[],ov:{},qo:{},man:[],L:4,act:null,nid:0},C=ld('inf_cat'),tab='lev',pend=null,pimg=null;
+let S=ld('inf_proj')||{p:{n:'',c:'',s:''},r:[],ov:{},qo:{},man:[],L:4,act:null,nid:0},C=ld('inf_cat'),tab='lev',pend=null,pimg=null,catSrc=C?'guardado en este equipo':'';
 const save=()=>{try{localStorage.setItem('inf_proj',JSON.stringify(S))}catch(e){alert('Sin espacio de guardado: exporta el proyecto desde la pestaña Proyecto.')}};
 const cur=()=>S.r.find(x=>x.id==S.act)||S.r[0];
 function walk(r){let d=+r.d;const out=[];r.pasos.forEach((p,i)=>{out.push({p,i,d});if(p.t=='red')d=p.d2});return{out,dEnd:d}}
@@ -71,7 +71,7 @@ return`<section><h2 style="margin:0">${esc(S.p.n||'Proyecto sin nombre')}</h2><d
 ${S.r.map(r=>{const s=stats(r);return`<section><b>${esc(r.n)}</b> · Ø inicial ${r.d} mm · ${s.len.toFixed(1)} m · L. equivalente accesorios ${s.eq.toFixed(1)} m<div>${walk(r).out.map(({p})=>lab(p)).join(' → ')||'—'}</div><div class="ph">${r.pasos.filter(p=>p.img).map(p=>`<img src="${p.img}">`).join('')}</div></section>`}).join('')}
 <section><b>Lista de materiales</b><table><tr><th>Código</th><th>Descripción</th><th>Cant.</th></tr>${R.map(x=>`<tr><td>${x.sel?esc(x.sel.codigo):'<span class="bad">—</span>'}</td><td>${esc(x.sel?x.sel.descripcion:x.n.l)}</td><td>${x.q}${x.pk>1?` (${Math.ceil(x.q/x.pk)} paq.)`:''}</td></tr>`).join('')}${M.map(({m,it})=>`<tr><td>${esc(m.c)}</td><td>${esc(it?it.descripcion:'Manual')}</td><td>${m.q}</td></tr>`).join('')}</table></section>`}
 function vPro(){return`<section><div class="row"><input data-f="pn" placeholder="Proyecto" value="${esc(S.p.n)}"></div><div class="row"><input data-f="pc" placeholder="Cliente" value="${esc(S.p.c)}"><input data-f="ps" placeholder="Sitio / planta" value="${esc(S.p.s)}"></div></section>
-<section><b>Catálogo</b><p class="hint">${C?`${esc(C.marca)} ${esc(C.serie)} ${esc(C.version_catalogo||'')} · ${C.items.length} ítems`:'Sin catálogo cargado'}</p><input type="file" accept=".json" data-f="cat"></section>
+<section><b>Catálogo</b><p class="hint">${C?`${esc(C.marca)} ${esc(C.serie)} ${esc(C.version_catalogo||'')} · ${C.items.length} ítems`:'Sin catálogo cargado'}${C?` · <small>${catSrc}</small>`:''}</p><p class="hint"><small>Se carga solo desde <b>catalogo.json</b> del repositorio. Esta carga manual sirve de respaldo o para pruebas.</small></p><input type="file" accept=".json" data-f="cat"></section>
 <section><b>Proyecto</b><div class="row"><button class="sm" data-a="exp">Exportar JSON</button><input type="file" accept=".json" data-f="imp"><button class="sm" data-a="new">Proyecto nuevo</button></div></section>`}
 function render(){$('#nv').innerHTML=[['lev','Levantar'],['bom','Materiales'],['rep','Reporte'],['pro','Proyecto']].map(([k,t])=>`<button class="${tab==k?'on':''}" data-a="tab" data-i="${k}">${t}</button>`).join('');$('#app').innerHTML={lev:vLev,bom:vBom,rep:vRep,pro:vPro}[tab]()}
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
@@ -99,8 +99,9 @@ if(f=='rn')r.n=v;else if(f=='rd')r.d=+v;else if(f=='rp'){r.pa=v?+v:null;r.pi=nul
 else if(f=='pn')S.p.n=v;else if(f=='pc')S.p.c=v;else if(f=='ps')S.p.s=v;
 else if(f=='bar'){S.L=+v;S.ov={}}else if(f=='ov')S.ov[t.dataset.k]=v;else if(f=='qo')S.qo[t.dataset.k]=Math.max(0,+v);
 else if(f=='ph'&&t.files[0])return shrink(t.files[0],u=>{pimg=u;render()});
-else if(f=='cat'||f=='imp'){const fl=t.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);if(f=='cat'){if(!Array.isArray(j.items))throw 0;C=j;try{localStorage.setItem('inf_cat',JSON.stringify(j))}catch(x){}}else{if(!Array.isArray(j.r))throw 0;S=j}save();render()}catch(x){alert('Archivo JSON no válido')}};fr.readAsText(fl);return}
+else if(f=='cat'||f=='imp'){const fl=t.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);if(f=='cat'){if(!Array.isArray(j.items))throw 0;C=j;catSrc='archivo cargado a mano';try{localStorage.setItem('inf_cat',JSON.stringify(j))}catch(x){}}else{if(!Array.isArray(j.r))throw 0;S=j}save();render()}catch(x){alert('Archivo JSON no válido')}};fr.readAsText(fl);return}
 save();render()});
 render();
+fetch('./catalogo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!Array.isArray(j.items))throw 0;C=j;catSrc='repositorio';try{localStorage.setItem('inf_cat',JSON.stringify(j))}catch(e){}render()}).catch(()=>{});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
