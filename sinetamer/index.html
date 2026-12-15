@@ -16,7 +16,10 @@ input.ok{border-color:var(--ok)}input.warn{border-color:var(--wr);background:#ff
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:12px}small,.mut{color:var(--mut)}
 @media(min-width:760px){nav{position:static;max-width:980px;margin:0 auto}body{padding-bottom:20px}.vg{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.pg{grid-template-columns:1fr}}
-@media print{body{background:#fff;padding:0}header,nav,.noprint{display:none!important}main{padding:0;max-width:none}.card{break-inside:avoid;border-color:#999}}
+@page{margin:12mm}
+@media print{html:root:root:root{--bg:#fff;--ink:#16222b;--mut:#444;--ln:#bbb;--pn:#fff;--ac:#0b6e6e;--acs:#d9efec;--bt:#fff;--ok:#1e7b45;--wr:#b86e00;--bd:#b3261e;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html:root:root:root body{background:#fff;color:#16222b;padding:0}header,nav,.noprint{display:none!important}main{padding:0;max-width:none}.card{break-inside:auto;border-color:#999;background:#fff}tr,img,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}
+html:root:root:root th{background:#f1f5f6;color:#16222b}html:root:root:root .al.warn{background:#fff3dc;color:#7a4800}html:root:root:root .al.bad{background:#fdeeed;color:#8a1c14}html:root:root:root .al.ok{background:#e6f4ea;color:#14532d}html:root:root:root .ph{background:#f7f9fa}html:root:root:root td.d{background:#fff6e0}}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f171d;--ink:#e6edf1;--mut:#9fb3be;--ln:#2b3a44;--pn:#17222a;--ac:#5fd3c0;--acs:#173a3a;--bt:#06201f;--ok:#6fd49a;--wr:#f0b25a;--bd:#ff8a80}}:root[data-theme=dark]{--bg:#0f171d;--ink:#e6edf1;--mut:#9fb3be;--ln:#2b3a44;--pn:#17222a;--ac:#5fd3c0;--acs:#173a3a;--bt:#06201f;--ok:#6fd49a;--wr:#f0b25a;--bd:#ff8a80}
 :root[data-theme=dark] .al.warn,:root:not([data-theme=light]) .al.warn{}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ph,:root:not([data-theme=light]) th{background:#1d2a33}:root:not([data-theme=light]) .al.warn{background:#3a2c10;color:#f0b25a}:root:not([data-theme=light]) .al.bad{background:#3a1613;color:#ff8a80}:root:not([data-theme=light]) .al.ok{background:#12301f;color:#9be3b5}:root:not([data-theme=light]) td.d{background:#3a2c10}:root:not([data-theme=light]) input.warn{background:#3a2c10}:root:not([data-theme=light]) input.bad{background:#3a1613}}
