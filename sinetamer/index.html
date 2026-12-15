@@ -118,7 +118,7 @@ $('#cm').innerHTML=`<table><tr><th></th><th>${A.id}</th><th>${B.id}</th></tr>${R
 const k=[],sh=A.voltage_codes.filter(x=>B.voltage_codes.includes(x));if(A.ka_per_phase&&B.ka_per_phase&&A.ka_per_phase!=B.ka_per_phase){const [h,l]=A.ka_per_phase>B.ka_per_phase?[A,B]:[B,A];k.push(`${h.id} ofrece ${(h.ka_per_phase/l.ka_per_phase).toFixed(1)}× más kA por fase que ${l.id} (${h.ka_per_phase} contra ${l.ka_per_phase} kA).`)}
 k.push(`Amperaje: ${A.id} cubre ${f(A.min_amps)}–${f(A.max_amps)} A y ${B.id} ${f(B.min_amps)}–${f(B.max_amps)} A.`);const ma=A.mounting.filter(x=>!B.mounting.includes(x)),mb=B.mounting.filter(x=>!A.mounting.includes(x));if(ma.length||mb.length)k.push(`Montaje: ${ma.length?A.id+' admite '+ma.map(x=>MNT[x]).join(', ')+'. ':''}${mb.length?B.id+' admite '+mb.map(x=>MNT[x]).join(', ')+'.':''}`);
 k.push(sh.length?`Códigos de voltaje en común: ${sh.join(', ')}.`:'No comparten ningún código de voltaje: no son intercambiables.');if(A.emi_rfi_db!=B.emi_rfi_db)k.push(`Filtrado: ${A.id} ${A.emi_rfi_db||'—'}; ${B.id} ${B.emi_rfi_db||'—'}.`);$('#kd').innerHTML=k.map(x=>`<li>${esc(x)}</li>`).join('')}
-function repOne(){const c=curCode(),r=R,al=alerts(),fl=fields();const st=f=>{const x=chk(f);return x?{ok:'Correcto',warn:'Alerta',bad:'Crítico'}[x[0]]+(x[1]?': '+x[1]:''):'—'};
+function repOne(){const c=curCode(),r=R,al=alerts(),fl=fields();const st=f=>{const x=chk(f);return x?(x[0]=='ok'?(x[1]||'Correcto'):{warn:'Alerta',bad:'Crítico'}[x[0]]+(x[1]?': '+x[1]:'')):'—'};
 return `<div class="card"><h2>${esc(S.tag)||'—'} · ${EL[S.etapa]}</h2><table><tr><th>Etapa</th><td>${EL[S.etapa]}</td><th>Sistema</th><td>${SYS[S.sys]} · ${c} (${VC[c].n})</td></tr><tr><th>Tablero</th><td>${TAB[S.tab]}</td><th>Neutro / tierra</th><td>${S.neu=='si'?'Con':'Sin'} neutro · tierra ${S.tie=='si'?'sí':'no'}</td></tr></table>${S.notas?`<p><b>Notas:</b> ${esc(S.notas)}</p>`:''}</div>
 <div class="card"><h3 style="margin-top:0">Voltajes medidos</h3><table><tr><th>Medición</th><th>Valor</th><th>Estado</th></tr>${fl.filter(f=>S.v[f.k]!=null).map(f=>`<tr><td>${f.l}</td><td>${S.v[f.k]??'—'} V</td><td>${esc(st(f))}</td></tr>`).join('')}</table>${al.map(a=>`<div class="al ${a.l}">${esc(a.t)}</div>`).join('')}</div>
 <div class="card"><h3 style="margin-top:0">Carga y protección</h3><table><tr><th>Carga</th><td>${CARGA[S.carga][0]}</td><th>Main CB</th><td>${esc(S.cb)||'—'} A · ${S.polos} polos</td></tr><tr><th>Ubicación</th><td>${UB[S.ub]}</td><th>Ambiente</th><td>${AMB[S.amb]}</td></tr></table></div>
@@ -135,31 +135,37 @@ const navB=()=>`<div class="row">${V.cur<V.cabs.length-1?'<button class="btn sec
 function bindN(){$('#gr').onclick=()=>tab(3);const q=$('#nc');if(q)q.onclick=()=>pick(V.cur+1)}
 
 function jpg(d){const b=atob(d.split(',')[1]);let i=2;while(i<b.length-9){if(b.charCodeAt(i)!=255){i++;continue}const m=b.charCodeAt(i+1);if(m>=192&&m<=207&&m!=196&&m!=200&&m!=204)return{b,h:b.charCodeAt(i+5)*256+b.charCodeAt(i+6),w:b.charCodeAt(i+7)*256+b.charCodeAt(i+8)};i+=2+b.charCodeAt(i+2)*256+b.charCodeAt(i+3)}}
-function buildPdf(){const s0=S,r0=R,W=595,H=842,M=42,P=[],X=[];let c,y;
+function buildPdf(){const s0=S,r0=R,W=595,H=842,M=42,B=50,iw=W-2*M-24,P=[],X=[];
+const ink=[.086,.133,.169],mut=[.353,.42,.463],lnc=[.79,.827,.847],sh=[.945,.961,.965],tl=[.043,.431,.431],SC={ok:[.118,.482,.271],warn:[.722,.431,0],bad:[.702,.149,.118]},AL={warn:[[1,.953,.863],[.478,.282,0]],bad:[[.992,.933,.929],[.541,.11,.078]],ok:[[.902,.957,.918],[.078,.325,.176]]};
 const cl=t=>String(t??'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/[–—]/g,'\x96').replace(/√/g,'raiz ').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≈/g,'~').replace(/→/g,'->').replace(/•/g,'\x95').replace(/×/g,'x').replace(/[^\x20-\xFF]/g,'?');
-const nw=()=>{c=[];P.push(c);y=H-M};nw();
+const col=(a,k='rg')=>`${a[0]} ${a[1]} ${a[2]} ${k}`;let c,y,cs=null,acc=null;
+const seg=()=>{if(cs==null)return;const h=cs-y+4;c.push(`${col(lnc,'RG')} 0.8 w ${M} ${y-4} ${W-2*M} ${h} re S`);if(acc)c.push(`${col(acc)} ${M} ${y-4} 4 ${h} re f`)};
+const nw=()=>{seg();c=[];P.push(c);y=H-M;if(cs!=null){cs=y;y-=10}};nw();
 const wr=(t,n)=>{const o=[];let l='';cl(t).split(' ').forEach(w=>{if((l+' '+w).trim().length>n){o.push(l);l=w}else l=(l+' '+w).trim()});o.push(l);return o};
-const out=(t,x,sz,b)=>c.push(`BT /F${b?2:1} ${sz} Tf ${x} ${y} Td (${t.replace(/[\\()]/g,'\\$&')}) Tj ET`);
-const T=(t,sz=10,b=0,x=M)=>wr(t,Math.floor((W-M-x)/(sz*.54))).forEach(l=>{if(y<M+sz)nw();out(l,x,sz,b);y-=sz*1.4});
-const row=(cols,xs,sz=9,b=0)=>{if(y<M+sz)nw();cols.forEach((t,i)=>out(cl(t).slice(0,Math.floor(((xs[i+1]||W-M)-xs[i]-4)/(sz*.54))),xs[i],sz,b));y-=sz*1.5};
-const hr=()=>{c.push(`0.7 G ${M} ${y+3} m ${W-M} ${y+3} l S`);y-=6};
-const sp=n=>{y-=n};
+const out=(t,x,yb,sz,b,k)=>c.push(`BT ${col(k||ink)} /F${b?2:1} ${sz} Tf ${x} ${yb} Td (${t.replace(/[\\()]/g,'\\$&')}) Tj ET`);
+const need=h=>{if(y-h<B)nw()};
+const T=(t,sz=9.5,b=0,k,x=M+12,w=iw)=>wr(t,Math.floor(w/(sz*.54))).forEach(l=>{need(sz*1.4);out(l,x,y-sz,sz,b,k);y-=sz*1.4});
+const BL=(lead,rest,sz=9)=>{const ls=wr(lead+' '+rest,Math.floor((iw-10)/(sz*.54))),lw=lead?lead.length*sz*.54+3:0;ls.forEach((l,j)=>{need(sz*1.4);if(j==0){out('\x95',M+12,y-sz,sz);out(cl(lead),M+22,y-sz,sz,1);out(l.slice(lead.length).trim(),M+22+lw,y-sz,sz)}else out(l,M+22,y-sz,sz);y-=sz*1.4})};
+const cb=a=>{need(70);cs=y;acc=a||null;y-=10};const ce=()=>{y-=6;seg();cs=null;acc=null;y-=12};
+const TH=t=>({t,b:1,bg:sh});
+const tbl=(rows,ws,head)=>{rows.forEach((r,ri)=>{const sz=9,cells=r.map((q,i)=>{const o=typeof q=='object'?q:{t:q};return{...o,ls:wr(o.t,Math.max(3,Math.floor((ws[i]-12)/(sz*.54))))}}),h=Math.max(...cells.map(q=>q.ls.length))*sz*1.3+9;need(h);let x=M+12;
+cells.forEach((q,i)=>{const hd=head&&ri==0;if(q.bg||hd)c.push(`${col(q.bg||sh)} ${x} ${y-h} ${ws[i]} ${h} re f`);c.push(`${col(lnc,'RG')} 0.6 w ${x} ${y-h} ${ws[i]} ${h} re S`);q.ls.forEach((l,j)=>out(l,x+6,y-4-sz-j*sz*1.3,sz,q.b||hd,q.k));x+=ws[i]});y-=h});y-=4};
+const box=(t,k)=>{const ls=wr(t,Math.floor((iw-16)/(9*.54))),h=ls.length*12+8;need(h+4);c.push(`${col(AL[k][0])} ${M+12} ${y-h} ${iw} ${h} re f`);ls.forEach((l,j)=>out(l,M+20,y-4-9-j*12,9,0,AL[k][1]));y-=h+4};
 const rows=[],ss=new Set(),det=[];
-V.cabs.forEach((cb,i)=>{S=cb;R=recommend();ss.add(cb.etapa);rows.push([i+1,cb.tag,EL[cb.etapa],curCode(),(cb.cb||'—')+' A',R.err?'—':part(R.L[0],R.c,R.a)+sfx(R.L[0])]);det.push({cb,R,i})});
-T('Informe de levantamiento y selección de SPD SineTamer',15,1);sp(2);
-T(`Cliente / sitio: ${V.cli||'—'}    Fecha: ${V.fecha}`,10);if(V.notas)T('Notas: '+V.notas,9);sp(4);hr();
-T('Resumen de tableros',11,1);const xs=[M,M+22,M+140,M+250,M+300,M+350];row(['#','TAG','Etapa','Código','Main CB','Recomendado'],xs,9,1);rows.forEach(q=>row(q,xs));
-const ms=['p','s','c'].filter(e=>!ss.has(e)).map(e=>EL[e].toLowerCase());sp(2);
-T('Protección en cascada: '+(ms.length?`esta visita no incluye ${ms.join(', ')}; considera completar la cascada acometida, subtablero y carga.`:'la visita cubre acometida, subtablero y carga.'),9);
-det.forEach(({cb,R:rr,i})=>{S=cb;R=rr;nw();const cd=curCode();
-T(`${i+1}. ${S.tag} — ${EL[S.etapa]}`,13,1);hr();
-T(`Sistema: ${SYS[S.sys]}, código ${cd} (${VC[cd].n}). Tablero: ${TAB[S.tab]}. Neutro: ${S.neu=='si'?'sí':'no'}. Tierra: ${S.tie=='si'?'sí':'no'}.`,9);if(S.notas)T('Notas: '+S.notas,9);sp(3);
-T('Voltajes medidos',11,1);const vx=[M,M+90,M+170];fields().filter(f=>S.v[f.k]!=null).forEach(f=>{const q=chk(f);row([f.l,S.v[f.k]+' V',q?{ok:'Correcto',warn:'Alerta',bad:'Crítico'}[q[0]]:''],vx)});
-alerts().forEach(a=>T('• '+a.t,9));sp(3);
-T('Carga y protección',11,1);T(`Carga: ${CARGA[S.carga][0]}. Main CB: ${S.cb||'—'} A, ${S.polos} polos. Ubicación: ${UB[S.ub]}. Ambiente: ${AMB[S.amb]}.`,9);sp(3);
-T('Recomendación',11,1);if(R.err)T(R.err,9);else{const m=R.L[0];T(part(m,R.c,R.a)+sfx(m),12,1);T(`${m.category} · ${m.ka_per_phase??'—'} kA/fase`,9);T('¿Por qué este supresor?',10,1);why(m,R).forEach(w=>T('• '+w,9));R.n.forEach(n=>T('Aviso: '+n,9));if(R.L[1])T('Alternativa: '+part(R.L[1],R.c,R.a),10,1)}
-const ph=['a','b'].filter(k=>S.f[k]);if(ph.length){sp(4);T('Evidencia fotográfica',11,1);const pw=(W-2*M-12)/2;let hh=0;const pl=ph.map(k=>{const j=jpg(S.f[k]);if(!j)return null;X.push(j);return{n:X.length,w:pw,h:pw*j.h/j.w}}).filter(Boolean);hh=Math.max(0,...pl.map(q=>q.h));if(y-hh<M)nw();pl.forEach((q,k)=>c.push(`q ${q.w} 0 0 ${q.h} ${M+k*(pw+12)} ${y-q.h} cm /I${q.n} Do Q`));y-=hh+8}});
-S=s0;R=r0;
+V.cabs.forEach((cb0,i)=>{S=cb0;R=recommend();ss.add(cb0.etapa);rows.push([String(i+1),cb0.tag,EL[cb0.etapa],curCode(),(cb0.cb||'—')+' A',R.err?'—':part(R.L[0],R.c,R.a)+sfx(R.L[0])]);det.push({cb:cb0,R,i})});
+cb();T('Informe de levantamiento y selección de SPD SineTamer',14,1);y-=4;tbl([[TH('Cliente / sitio'),V.cli||'—',TH('Fecha'),V.fecha]],[95,180,70,iw-345]);if(V.notas)T('Notas: '+V.notas,9);ce();
+cb();T('Resumen de tableros',11.5,1);y-=2;tbl([['#','TAG','Etapa','Código','Main CB','Recomendado'],...rows],[26,125,105,52,56,iw-364],1);
+const ms=['p','s','c'].filter(e=>!ss.has(e)).map(e=>EL[e].toLowerCase());T('Protección en cascada: '+(ms.length?`esta visita no incluye ${ms.join(', ')}; considera completar la cascada acometida, subtablero y carga.`:'la visita cubre acometida, subtablero y carga.'),9,0,mut);ce();
+det.forEach(({cb:q,R:rr,i})=>{S=q;R=rr;if(i)nw();const cd=curCode();
+cb();T(`${S.tag} · ${EL[S.etapa]}`,12.5,1);y-=3;tbl([[TH('Etapa'),EL[S.etapa],TH('Sistema'),`${SYS[S.sys]} · ${cd} (${VC[cd].n})`],[TH('Tablero'),TAB[S.tab],TH('Neutro / tierra'),`${S.neu=='si'?'Con':'Sin'} neutro · tierra ${S.tie=='si'?'sí':'no'}`]],[70,170,90,iw-330]);if(S.notas)T('Notas: '+S.notas,9);ce();
+cb();T('Voltajes medidos',11.5,1);y-=3;const vr=fields().filter(f=>S.v[f.k]!=null).map(f=>{const x=chk(f);return[f.l,S.v[f.k]+' V',x?{t:x[0]=='ok'?(x[1]||'Correcto'):{warn:'Alerta',bad:'Crítico'}[x[0]]+(x[1]?': '+x[1]:''),k:SC[x[0]]}:'—']});tbl([['Medición','Valor','Estado'],...vr],[110,90,iw-200],1);alerts().forEach(a=>box(a.t,a.l));ce();
+cb();T('Carga y protección',11.5,1);y-=3;tbl([[TH('Carga'),CARGA[S.carga][0],TH('Main CB'),`${S.cb||'—'} A · ${S.polos} polos`],[TH('Ubicación'),UB[S.ub],TH('Ambiente'),AMB[S.amb]]],[70,180,80,iw-330]);ce();
+const js=['a','b'].map(k=>S.f[k]?jpg(S.f[k]):null),pw=(iw-12)/2,hs=js.map(j=>j?Math.min(pw*j.h/j.w,330):pw*.75),hh=Math.max(...hs);need(hh+60);cb();T('Evidencia fotográfica',11.5,1);y-=3;
+js.forEach((j,k)=>{const x=M+12+k*(pw+12);if(j){X.push(j);c.push(`q ${hs[k]*j.w/j.h} 0 0 ${hs[k]} ${x} ${y-hs[k]} cm /I${X.length} Do Q`)}else{c.push(`${col(lnc,'RG')} 1 w [3 3] 0 d ${x} ${y-hs[k]} ${pw} ${hs[k]} re S [] 0 d`);out('Sin foto',x+pw/2-20,y-hs[k]/2,11,0,mut)}out(`Foto ${k+1}: ${k?'Gabinete (vista general)':'Tablero abierto (interior)'}`,x,y-hh-11,8.5,0,mut)});y-=hh+16;ce();
+if(rr.err){cb();T('Recomendación',11.5,1);box(rr.err,'bad');ce()}else{const m=rr.L[0];cb(tl);T('RECOMENDADO',8,1,tl);T(part(m,rr.c,rr.a)+sfx(m),14,1);T(`${m.category} · ${m.ka_per_phase??'—'} kA/fase · ${m.ul_type||''}`,8.5,0,mut);y-=3;need(60);T('¿Por qué este supresor?',10.5,1);why(m,rr).forEach(w=>{const q=w.match(/^<b>(.*?)<\/b>\s*(.*)$/);q?BL(cl(q[1]),cl(q[2])):BL('',cl(w))});rr.n.forEach(n=>box(n,'warn'));ce();
+if(rr.L[1]){const a2=rr.L[1];cb(lnc);T('ALTERNATIVA',8,1,mut);T(part(a2,rr.c,rr.a),13,1);T(`${a2.category} · ${a2.ka_per_phase??'—'} kA/fase`,8.5,0,mut);if(a2.why_choose)T(a2.why_choose,9);ce()}}
+T('Recomendación generada con los datos capturados. Valida con la ficha técnica vigente y la norma local antes de instalar.',8,0,mut,M)});
+S=s0;R=r0;P.forEach((pg,i)=>{c=pg;out('SineTamer · Levantamiento y selector de SPD',M,28,8,0,mut);out(`Página ${i+1} de ${P.length}`,W-M-62,28,8,0,mut)});
 const O=[],add=o=>O.push(o),bin='binary';add('<</Type/Catalog/Pages 2 0 R>>');add('');add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>');
 const xr=X.map((j,k)=>{add(`<</Type/XObject/Subtype/Image/Width ${j.w}/Height ${j.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.b.length}>>\nstream\n${j.b}\nendstream`);return`/I${k+1} ${O.length} 0 R`}).join(' ');
 const kids=[];P.forEach(pg=>{const t=pg.join('\n');add(`<</Length ${t.length}>>\nstream\n${t}\nendstream`);const ci=O.length;add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>/XObject<<${xr}>>>>/Contents ${ci} 0 R>>`);kids.push(O.length+' 0 R')});
